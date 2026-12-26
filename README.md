@@ -1,18 +1,10 @@
-# tinytetris
-80x23 terminal tetris!
+# 命令行终端的俄罗斯方块游戏
+本项目来自 [taylorconor/tinytetris](https://github.com/taylorconor/tinytetris)，主要在其既定框架上将 curses 替换成了 FTXUI。
 
-![tinytetris gif](animation.gif)
+## 使用说明
+你可以通过按键`a`（向左），`d`（向右），`w`（翻转），`s`（下落）和`q`（退出）来控制方块。这个项目依赖于 `FTXUI`（所以你在编译该项目时，它会从 GitHub 下载第三方库 FTXUI），同时编译器需要 C++11 以上的支持。
 
-### tinytetris.cpp
-This is the 80x23 version. You control it with `a` (left), `d` (right), `w` (rotate),
-`s` (drop), and `q` (quit). It depends on `curses.h` (so you'll need to compile with
-`-lcurses`, and install curses if you don't already have it) and requires C++11.
-
-### tinytetris-commented.cpp
-This one is almost identical to `tinytetris.cpp`, but not minified, and with some
-comments to make it easier to read (but it's still tricky to read in certain parts).
-
-### build binary tinytetris-commented.cpp
+## 使用CMake编译并运行
 ```bash
 cmake -S . -B build
 cmake --build build

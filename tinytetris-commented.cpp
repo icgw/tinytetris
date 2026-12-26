@@ -174,7 +174,7 @@ void runloop() {
     }
 }
 
-// init curses and start runloop
+// start runloop with FTXUI
 int main() {
   srand(time(0));
   new_piece();
