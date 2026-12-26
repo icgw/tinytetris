@@ -148,23 +148,28 @@ void runloop() {
     auto component = Renderer([&] { return frame(); });
 
     component |= CatchEvent([&](Event e) -> bool {
-        if (e == Event::Character('q')) { screen.Exit(); return true; }
-        if (e == Event::Character('a')) { if (x > 0 && !check_hit(x - 1, y, r)) x--; return true; }
-        if (e == Event::Character('d')) { if (x + NUM(r, 16) < 9 && !check_hit(x + 1, y, r)) x++; return true; }
-        if (e == Event::Character('w')) { rotate_piece(); return true; }
-        if (e == Event::Character('s')) { hard_drop(); return true; }
-        return false;
+        bool handled = false;
+        if (e == Event::Character('q')) { screen.Exit(); handled = true; }
+        if (e == Event::Character('a')) { if (x > 0 && !check_hit(x - 1, y, r)) x--; handled = true; }
+        if (e == Event::Character('d')) { if (x + NUM(r, 16) < 9 && !check_hit(x + 1, y, r)) x++; handled = true; }
+        if (e == Event::Character('w')) { rotate_piece(); handled = true; }
+        if (e == Event::Character('s')) { hard_drop(); handled = true; }
+        if (handled) {
+            update_piece();
+            screen.RequestAnimationFrame();
+        }
+        return handled;
     });
 
     Loop loop(&screen, component);
 
     while (!loop.HasQuitted()) {
+        screen.RequestAnimationFrame();
         loop.RunOnce();
         if (!do_tick()) {
             screen.Exit();
             break;
         }
-        screen.RequestAnimationFrame();
         usleep(10000);
     }
 }
