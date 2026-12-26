@@ -1,8 +1,10 @@
 #include <ctime>
-#include <curses.h>
+#include <ftxui/ftxui.hpp>
 #include <unistd.h>
 #include <stdlib.h>
 #include <string.h>
+
+using namespace ftxui;
 
 // block layout is: {w-1,h-1}{x0,y0}{x1,y1}{x2,y2}{x3,y3} (two bits each)
 int x = 431424, y = 598356, r = 427089, px = 247872, py = 799248, pr,
@@ -28,18 +30,33 @@ void new_piece() {
 }
 
 // draw the board and score
-void frame() {
-  for (int i = 0; i < 20; i++) {
-    move(1 + i, 1); // otherwise the box won't draw
-    for (int j = 0; j < 10; j++) {
-      board[i][j] && attron(262176 | board[i][j] << 8);
-      printw("  ");
-      attroff(262176 | board[i][j] << 8);
+Element frame() {
+    static Color piece_colors[8] = {
+        Color::GrayDark, Color::Cyan, Color::Yellow, Color::Magenta,
+        Color::Green, Color::Red, Color::Blue, Color::Orange1
+    };
+    static Element row_elems[20], cells[10];
+    for (int i = 0; i < 20; i++) {
+        for (int j = 0; j < 10; j++) {
+            int val = board[i][j];
+            cells[j] = text("  ");
+            if (val) cells[j] |= inverted | color(piece_colors[val]);
+        }
+        row_elems[i] = hbox({
+            cells[0], cells[1], cells[2], cells[3], cells[4],
+            cells[5], cells[6], cells[7], cells[8], cells[9],
+        });
     }
-  }
-  move(21, 1);
-  printw("Score: %d", score);
-  refresh();
+
+    return vbox(vbox({
+                   row_elems[0], row_elems[1], row_elems[2], row_elems[3],
+                   row_elems[4], row_elems[5], row_elems[6], row_elems[7],
+                   row_elems[8], row_elems[9], row_elems[10], row_elems[11],
+                   row_elems[12], row_elems[13], row_elems[14], row_elems[15],
+                   row_elems[16], row_elems[17], row_elems[18], row_elems[19],
+               }) | border,
+               text("Score: " + std::to_string(score))
+            );
 }
 
 // set the value fo the board for a particular (x,y,r) piece
@@ -50,7 +67,7 @@ void set_piece(int x, int y, int r, int v) {
 }
 
 // move a piece from old (p*) coords to new
-int update_piece() {
+void update_piece() {
   set_piece(px, py, pr, 0);
   set_piece(px = x, py = y, pr = r, p + 1);
 }
@@ -105,25 +122,7 @@ int do_tick() {
   return 1;
 }
 
-// main game loop with wasd input checking
-void runloop() {
-  while (do_tick()) {
-    usleep(10000);
-    if ((c = getch()) == 'a' && x > 0 && !check_hit(x - 1, y, r)) {
-      x--;
-    }
-    if (c == 'd' && x + NUM(r, 16) < 9 && !check_hit(x + 1, y, r)) {
-      x++;
-    }
-    if (c == 's') {
-      while (!check_hit(x, y + 1, r)) {
-        y++;
-        update_piece();
-      }
-      remove_line();
-      new_piece();
-    }
-    if (c == 'w') {
+void rotate_piece() {
       ++r %= 4;
       while (x + NUM(r, 16) > 9) {
         x--;
@@ -132,30 +131,48 @@ void runloop() {
         x = px;
         r = pr;
       }
+}
+
+void hard_drop() {
+    while (!check_hit(x, y + 1, r)) {
+        y++;
+        update_piece();
     }
-    if (c == 'q') {
-      return;
+    remove_line();
+    new_piece();
+}
+
+// main game loop with wasd input checking
+void runloop() {
+    auto screen = ScreenInteractive::FitComponent();
+    auto component = Renderer([&] { return frame(); });
+
+    component |= CatchEvent([&](Event e) -> bool {
+        if (e == Event::Character('q')) { screen.Exit(); return true; }
+        if (e == Event::Character('a')) { if (x > 0 && !check_hit(x - 1, y, r)) x--; return true; }
+        if (e == Event::Character('d')) { if (x + NUM(r, 16) < 9 && !check_hit(x + 1, y, r)) x++; return true; }
+        if (e == Event::Character('w')) { rotate_piece(); return true; }
+        if (e == Event::Character('s')) { hard_drop(); return true; }
+        return false;
+    });
+
+    Loop loop(&screen, component);
+
+    while (!loop.HasQuitted()) {
+        loop.RunOnce();
+        if (!do_tick()) {
+            screen.Exit();
+            break;
+        }
+        screen.RequestAnimationFrame();
+        usleep(10000);
     }
-    update_piece();
-    frame();
-  }
 }
 
 // init curses and start runloop
 int main() {
   srand(time(0));
-  initscr();
-  start_color();
-  // colours indexed by their position in the block
-  for (int i = 1; i < 8; i++) {
-    init_pair(i, i, 0);
-  }
   new_piece();
-  resizeterm(22, 22);
-  noecho();
-  timeout(0);
-  curs_set(0);
-  box(stdscr, 0, 0);
   runloop();
-  endwin();
+  return 0;
 }

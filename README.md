@@ -13,4 +13,8 @@ This one is almost identical to `tinytetris.cpp`, but not minified, and with som
 comments to make it easier to read (but it's still tricky to read in certain parts).
 
 ### build binary tinytetris-commented.cpp
-`g++ -o tinytetris-commented tinytetris-commented.cpp -lncurses`
+```bash
+cmake -S . -B build
+cmake --build build
+./build/tinytetris
+```
