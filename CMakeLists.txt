@@ -1,9 +1,12 @@
 cmake_minimum_required(VERSION 3.16)
-project(tinytetris_ftxui LANGUAGES CXX)
+project(tetris_ftxui LANGUAGES CXX)
 
 set(CMAKE_CXX_STANDARD 17)
 set(CMAKE_CXX_STANDARD_REQUIRED ON)
 set(CMAKE_CXX_EXTENSIONS OFF)
+
+# 已下载的内容不再检查远程更新，加速重复配置
+set(FETCHCONTENT_UPDATES_DISCONNECTED ON CACHE BOOL "" FORCE)
 
 # 引入 FTXUI
 include(FetchContent)
@@ -15,10 +18,32 @@ FetchContent_Declare(
 )
 FetchContent_MakeAvailable(ftxui)
 
-# 可执行文件
-add_executable(tinytetris tinytetris-commented.cpp)
+# 选择要编译的版本，默认 oop
+set(VARIANT "oop" CACHE STRING "Which variant to build: oop | tiny")
+set_property(CACHE VARIANT PROPERTY STRINGS oop tiny)
 
-target_link_libraries(tinytetris PRIVATE ftxui::ftxui)
+if(VARIANT STREQUAL "oop")
+    set(SOURCES src/main.cpp src/tetris_game.cpp src/board.cpp)
+elseif(VARIANT STREQUAL "tiny")
+    set(SOURCES tinytetris-commented.cpp)
+else()
+    message(FATAL_ERROR "Unknown VARIANT '${VARIANT}'. Use oop or tiny.")
+endif()
+
+# 可执行文件
+add_executable(tetris_${VARIANT} ${SOURCES})
+
+if(VARIANT STREQUAL "oop")
+    # 头文件搜索路径：src/ 下的 .h 可直接 #include "tetris_game.h"
+    target_include_directories(tetris_${VARIANT} PRIVATE src)
+    target_link_libraries(tetris_${VARIANT} PRIVATE ftxui::component ftxui::dom ftxui::screen)
+elseif(VARIANT STREQUAL "tiny")
+    target_link_libraries(tetris_${VARIANT} PRIVATE ftxui::ftxui)
+endif()
 
 # 可选：开启警告
-target_compile_options(tinytetris PRIVATE -Wall -Wextra)
+if(MSVC)
+    target_compile_options(tetris_${VARIANT} PRIVATE /W4)
+else()
+    target_compile_options(tetris_${VARIANT} PRIVATE -Wall -Wextra)
+endif()
