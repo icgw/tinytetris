@@ -54,9 +54,14 @@ elseif(VARIANT STREQUAL "tiny")
     target_link_libraries(tetris_${VARIANT} PRIVATE ftxui::ftxui)
 endif()
 
-# 可选：开启警告
+# 开启警告并对 MSVC 编译期添加相应依赖库到bin目录
 if(MSVC)
     target_compile_options(tetris_${VARIANT} PRIVATE /W4)
+    set(CMAKE_INSTALL_SYSTEM_RUNTIME_LIBS_SKIP TRUE)
+    include(InstallRequiredSystemLibraries)
+    if(CMAKE_INSTALL_SYSTEM_RUNTIME_LIBS)
+        install(FILES ${CMAKE_INSTALL_SYSTEM_RUNTIME_LIBS} DESTINATION bin)
+    endif()
 else()
     target_compile_options(tetris_${VARIANT} PRIVATE -Wall -Wextra)
 endif()
