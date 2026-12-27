@@ -1,9 +1,18 @@
 cmake_minimum_required(VERSION 3.16)
-project(tetris_ftxui LANGUAGES CXX)
+project(tetris_ftxui VERSION 1.0.0 LANGUAGES CXX)
+
+# ---------- 默认构建类型 ----------
+if(NOT CMAKE_BUILD_TYPE AND NOT CMAKE_CONFIGURATION_TYPES)
+    set(CMAKE_BUILD_TYPE Release CACHE STRING "Build type" FORCE)
+endif()
 
 set(CMAKE_CXX_STANDARD 17)
 set(CMAKE_CXX_STANDARD_REQUIRED ON)
 set(CMAKE_CXX_EXTENSIONS OFF)
+
+# Release 下开启优化并剥离符号（GCC/Clang）
+add_compile_options($<$<CONFIG:Release>:-O2>)
+add_link_options($<$<CONFIG:Release>:-s>)
 
 # 已下载的内容不再检查远程更新，加速重复配置
 set(FETCHCONTENT_UPDATES_DISCONNECTED ON CACHE BOOL "" FORCE)
@@ -16,6 +25,10 @@ FetchContent_Declare(
     GIT_TAG        main
     GIT_SHALLOW    TRUE
 )
+
+# 禁用 FTXUI 自身的安装规则
+set(FTXUI_ENABLE_INSTALL OFF CACHE BOOL "" FORCE)
+
 FetchContent_MakeAvailable(ftxui)
 
 # 选择要编译的版本，默认 oop
@@ -47,3 +60,20 @@ if(MSVC)
 else()
     target_compile_options(tetris_${VARIANT} PRIVATE -Wall -Wextra)
 endif()
+
+# ---------- 安装规则 ----------
+install(TARGETS tetris_${VARIANT}
+    RUNTIME DESTINATION bin
+)
+
+# ---------- CPack 打包 ----------
+set(CPACK_PACKAGE_NAME "tetris_ftxui")
+set(CPACK_PACKAGE_VERSION "${PROJECT_VERSION}")
+set(CPACK_GENERATOR "TGZ;ZIP")
+
+# 包文件名包含系统名和处理器架构
+set(CPACK_PACKAGE_FILE_NAME
+    "${CPACK_PACKAGE_NAME}-${CPACK_PACKAGE_VERSION}-${CMAKE_SYSTEM_NAME}-${CMAKE_SYSTEM_PROCESSOR}"
+)
+
+include(CPack)
