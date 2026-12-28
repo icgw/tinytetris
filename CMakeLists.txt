@@ -1,5 +1,5 @@
 cmake_minimum_required(VERSION 3.16)
-project(tetris_ftxui VERSION 1.1.0 LANGUAGES CXX)
+project(tetris_ftxui VERSION 1.1.1 LANGUAGES CXX)
 
 # ---------- 默认构建类型 ----------
 if(NOT CMAKE_BUILD_TYPE AND NOT CMAKE_CONFIGURATION_TYPES)

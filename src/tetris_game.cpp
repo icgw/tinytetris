@@ -98,26 +98,26 @@ void Game::run() {
 }
 
 void Game::onLeft() {
-    if (board_.canPlace(current_.type(), current_.x() - 1, current_.y(), current_.rot()))
+    if (board_.canPlace(current_.type(), current_.rot(), current_.x() - 1, current_.y()))
         current_.move(-1, 0);
 }
 
 void Game::onRight() {
-    if (board_.canPlace(current_.type(), current_.x() + 1, current_.y(), current_.rot()))
+    if (board_.canPlace(current_.type(), current_.rot(), current_.x() + 1, current_.y()))
         current_.move(1, 0);
 }
 
 void Game::onRotate() {
     int newRot = (current_.rot() + 1) % ShapeTable::ROTS;
     int i = std::min(0, Board::COLS - current_.x() - ShapeTable::width(current_.type(), newRot));
-    if (board_.canPlace(current_.type(), current_.x() + i, current_.y(), newRot)) {
+    if (board_.canPlace(current_.type(), newRot, current_.x() + i, current_.y())) {
         current_.move(i, 0);
         current_.rotate();
     }
 }
 
 void Game::onHardDrop() {
-    while (board_.canPlace(current_.type(), current_.x(), current_.y() + 1, current_.rot()))
+    while (board_.canPlace(current_.type(), current_.rot(), current_.x(), current_.y() + 1))
         current_.move(0, 1);
     lockPiece();
 }
@@ -135,7 +135,7 @@ void Game::spawnPiece() {
 }
 
 void Game::stepDown() {
-    if (board_.canPlace(current_.type(), current_.x(), current_.y() + 1, current_.rot()))
+    if (board_.canPlace(current_.type(), current_.rot(), current_.x(), current_.y() + 1))
         current_.move(0, 1);
     else
         lockPiece();

@@ -15,11 +15,9 @@ public:
 
     int at(int row, int col) const { return grid_[row][col]; }
     bool isEmpty(int row, int col) const { return grid_[row][col] == 0; }
-    bool isTopOut(const Piece& piece) const { return !canPlace(piece.type(), piece.x(), piece.y(), piece.rot()); }
+    bool isTopOut(const Piece& piece) const { return !canPlace(piece.type(), piece.rot(), piece.x(), piece.y()); }
 
-    // 单个模板入口，同时支持 (Piece) 和 (type, x, y, rot)
-    template <typename... Args>
-    bool canPlace(Args... args) const;
+    bool canPlace(int type, int rot, int x, int y) const;
     void setPiece(const Piece& piece);
 
     int clearLines();
@@ -27,7 +25,3 @@ public:
 private:
     int grid_[ROWS][COLS];
 };
-
-extern template bool Board::canPlace(Piece) const;
-
-extern template bool Board::canPlace(int, int, int, int) const;
