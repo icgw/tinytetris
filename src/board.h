@@ -28,6 +28,6 @@ private:
     int grid_[ROWS][COLS];
 };
 
-extern template bool Board::canPlace(Piece&&) const;
+extern template bool Board::canPlace(Piece) const;
 
-extern template bool Board::canPlace(int&&, int&&, int&&, int&&) const;
+extern template bool Board::canPlace(int, int, int, int) const;

@@ -1,3 +1,5 @@
+#include <tuple>
+
 #include "board.h"
 
 // 单个模板入口，同时支持 (Piece) 和 (type, x, y, rot)
@@ -28,9 +30,9 @@ bool Board::canPlace(Args... args) const {
     }
 }
 
-template bool Board::canPlace(Piece&&) const;
+template bool Board::canPlace(Piece) const;
 
-template bool Board::canPlace(int&&, int&&, int&&, int&&) const;
+template bool Board::canPlace(int, int, int, int) const;
 
 void Board::reset() {
     for (int i = 0; i < ROWS; i++)
