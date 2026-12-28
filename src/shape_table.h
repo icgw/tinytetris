@@ -1,5 +1,7 @@
 #pragma once
 
+#include <array>
+
 // ========== ShapeTable：静态形状数据 ==========
 
 struct Cell { int x, y; }; // 棋盘坐标，从左上角开始
@@ -9,7 +11,7 @@ public:
     static constexpr int TYPES = 7; // 有 7 种方块类型
     static constexpr int ROTS = 4;  // 每种方块有 4 种旋转态
 
-    static const Cell* cells(int type, int rot) { return shapes_[type][rot]; } // 返回方块的 4 个小方块坐标
+    static const std::array<Cell, 4> cells(int type, int rot) { return std::to_array(shapes_[type][rot]); } // 返回方块的 4 个小方块坐标
     static int width(int type, int rot) { return widths_[type][rot]; }   // 返回方块所占的宽度
     static int height(int type, int rot) { return heights_[type][rot]; } // 返回方块所占的高度
 

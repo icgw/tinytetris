@@ -1,18 +1,20 @@
 cmake_minimum_required(VERSION 3.16)
-project(tetris_ftxui VERSION 1.0.0 LANGUAGES CXX)
+project(tetris_ftxui VERSION 1.1.0 LANGUAGES CXX)
 
 # ---------- 默认构建类型 ----------
 if(NOT CMAKE_BUILD_TYPE AND NOT CMAKE_CONFIGURATION_TYPES)
     set(CMAKE_BUILD_TYPE Release CACHE STRING "Build type" FORCE)
 endif()
 
-set(CMAKE_CXX_STANDARD 17)
+set(CMAKE_CXX_STANDARD 20)
 set(CMAKE_CXX_STANDARD_REQUIRED ON)
 set(CMAKE_CXX_EXTENSIONS OFF)
 
 # Release 下开启优化并剥离符号（GCC/Clang）
 add_compile_options($<$<CONFIG:Release>:-O2>)
-add_link_options($<$<CONFIG:Release>:-s>)
+if(UNIX AND NOT APPLE)
+    add_link_options($<$<CONFIG:Release>:-s>)
+endif()
 
 # 已下载的内容不再检查远程更新，加速重复配置
 set(FETCHCONTENT_UPDATES_DISCONNECTED ON CACHE BOOL "" FORCE)

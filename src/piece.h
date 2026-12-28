@@ -18,11 +18,11 @@ public:
     void setPosition(int x, int y) { x_ = x; y_ = y; }        // 设置方块位置
     void setRotation(int rot) { rot_ = rot; }                 // 设置方块旋转状态
     void move(int dx, int dy) { x_ += dx; y_ += dy; }         // 移动方块位置
-    void rotateCW() { rot_ = (rot_ + 1) % ShapeTable::ROTS; } // 旋转方块
+    void rotate() { rot_ = (rot_ + 1) % ShapeTable::ROTS; }   // 旋转方块
 
     int width() const { return ShapeTable::width(type_, rot_); }         // 获取方块宽度
     int height() const { return ShapeTable::height(type_, rot_); }       // 获取方块高度
-    const Cell* cells() const { return ShapeTable::cells(type_, rot_); } // 获取方块单元格数组
+    const std::array<Cell, 4> cells() const { return ShapeTable::cells(type_, rot_); } // 获取方块单元格数组
 
 private:
     int type_, rot_, x_, y_;

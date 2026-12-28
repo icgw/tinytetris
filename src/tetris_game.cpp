@@ -6,21 +6,24 @@
 
 #include <chrono>
 #include <thread>
-#include <array>
 
 ftxui::Element Renderer::render(const Board& board, const Piece& piece, int score) const {
-    static std::array<ftxui::Element, Board::ROWS> row_elems;
-    static std::array<ftxui::Element, Board::COLS> cells;
+    static std::array<std::array<ftxui::Element, Board::COLS>, Board::ROWS> cells;
+    static ftxui::Elements row_elems(Board::ROWS);
+    bool isTopOut = board.isTopOut(piece);
     for (int i = 0; i < Board::ROWS; i++) {
         for (int j = 0; j < Board::COLS; j++) {
-            int val = board.at(i, j);
-            if (val == 0 && isCurrent(piece, i, j)) {
+            int val = 0;
+            if (!board.isEmpty(i, j)) {
+                val = board.at(i, j);
+            }
+            if (!isTopOut && isCurrent(piece, i, j)) {
                 val = piece.type() + 1;
             }
-            cells[j] = ftxui::text("  ");
-            if (val) cells[j] |= ftxui::inverted | ftxui::color(pieceColor(val));
+            cells[i][j] = ftxui::text("  ");
+            if (val) cells[i][j] |= ftxui::inverted | ftxui::color(pieceColor(val));
         }
-        row_elems[i] = ftxui::hbox(cells);
+        row_elems[i] = ftxui::hbox(cells[i]);
     }
     return ftxui::vbox({
         ftxui::text("俄罗斯方块（FTXUI版）") | ftxui::bold | ftxui::center,
@@ -30,9 +33,8 @@ ftxui::Element Renderer::render(const Board& board, const Piece& piece, int scor
 }
 
 bool Renderer::isCurrent(const Piece& piece, int row, int col) {
-    const Cell* cs = piece.cells();
-    for (int i = 0; i < 4; i++) {
-        if (piece.y() + cs[i].y == row && piece.x() + cs[i].x == col)
+    for (auto const [x, y] : piece.cells()) {
+        if (piece.y() + y == row && piece.x() + x == col)
             return true;
     }
     return false;
@@ -96,28 +98,26 @@ void Game::run() {
 }
 
 void Game::onLeft() {
-    if (board_.canPlace(current_, current_.x() - 1, current_.y(), current_.rot()))
+    if (board_.canPlace(current_.type(), current_.x() - 1, current_.y(), current_.rot()))
         current_.move(-1, 0);
 }
 
 void Game::onRight() {
-    if (board_.canPlace(current_, current_.x() + 1, current_.y(), current_.rot()))
+    if (board_.canPlace(current_.type(), current_.x() + 1, current_.y(), current_.rot()))
         current_.move(1, 0);
 }
 
 void Game::onRotate() {
     int newRot = (current_.rot() + 1) % ShapeTable::ROTS;
-    int newX = current_.x();
-    int w = ShapeTable::width(current_.type(), newRot);
-    while (newX + w > Board::COLS && newX > 0) newX--;
-    if (board_.canPlace(current_, newX, current_.y(), newRot)) {
-        current_.setPosition(newX, current_.y());
-        current_.setRotation(newRot);
+    int i = std::min(0, Board::COLS - current_.x() - ShapeTable::width(current_.type(), newRot));
+    if (board_.canPlace(current_.type(), current_.x() + i, current_.y(), newRot)) {
+        current_.move(i, 0);
+        current_.rotate();
     }
 }
 
 void Game::onHardDrop() {
-    while (board_.canPlace(current_, current_.x(), current_.y() + 1, current_.rot()))
+    while (board_.canPlace(current_.type(), current_.x(), current_.y() + 1, current_.rot()))
         current_.move(0, 1);
     lockPiece();
 }
@@ -135,15 +135,14 @@ void Game::spawnPiece() {
 }
 
 void Game::stepDown() {
-    if (board_.canPlace(current_, current_.x(), current_.y() + 1, current_.rot()))
+    if (board_.canPlace(current_.type(), current_.x(), current_.y() + 1, current_.rot()))
         current_.move(0, 1);
     else
         lockPiece();
 }
 
 void Game::lockPiece() {
-    board_.setPiece(current_, current_.x(), current_.y(), current_.rot(),
-                    current_.type() + 1);
+    board_.setPiece(current_);
     int cleared = board_.clearLines();
     score_ += cleared;
     spawnPiece();
