@@ -1,6 +1,5 @@
 #include "board.h"
 
-
 bool Board::canPlace(int type, int rot, int x, int y) const {
     int w = ShapeTable::width(type, rot);
     int h = ShapeTable::height(type, rot);
@@ -12,12 +11,6 @@ bool Board::canPlace(int type, int rot, int x, int y) const {
         if (!isEmpty(rr, cc)) return false;
     }
     return true;
-}
-
-void Board::reset() {
-    for (int i = 0; i < ROWS; i++)
-        for (int j = 0; j < COLS; j++)
-            grid_[i][j] = 0;
 }
 
 void Board::setPiece(const Piece& piece) {

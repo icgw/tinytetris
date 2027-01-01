@@ -15,7 +15,7 @@ ftxui::Element Renderer::render(const Board& board, const Piece& piece, int scor
         for (int j = 0; j < Board::COLS; j++) {
             int val = 0;
             if (!board.isEmpty(i, j)) {
-                val = board.at(i, j);
+                val = board[i][j];
             }
             if (!isTopOut && isCurrent(piece, i, j)) {
                 val = piece.type() + 1;
@@ -125,7 +125,8 @@ void Game::onHardDrop() {
 void Game::spawnPiece() {
     std::uniform_int_distribution<int> typeDist(0, ShapeTable::TYPES - 1);
     int type = typeDist(gen_);
-    int rot = 0;
+    std::uniform_int_distribution<int> rotDist(0, ShapeTable::ROTS - 1);
+    int rot = rotDist(gen_);
     std::uniform_int_distribution<int> xDist(0, Board::COLS - ShapeTable::width(type, rot) - 1);
     int x = xDist(gen_);
     current_ = Piece(type, rot, x, 0);

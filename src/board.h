@@ -10,10 +10,7 @@ public:
     static constexpr int ROWS = 20;
     static constexpr int COLS = 10;
 
-    Board() { reset(); }
-    void reset();
-
-    int at(int row, int col) const { return grid_[row][col]; }
+    std::span<const int> operator[](std::size_t row) const { return grid_[row]; }
     bool isEmpty(int row, int col) const { return grid_[row][col] == 0; }
     bool isTopOut(const Piece& piece) const { return !canPlace(piece.type(), piece.rot(), piece.x(), piece.y()); }
 
@@ -23,5 +20,5 @@ public:
     int clearLines();
 
 private:
-    int grid_[ROWS][COLS];
+    int grid_[ROWS][COLS]{};
 };
